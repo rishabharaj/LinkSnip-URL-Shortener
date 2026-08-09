@@ -1,118 +1,24 @@
 const app = {
     init() {
-        this.updateNavForAuth();
         this.bindEvents();
     },
 
-    async updateNavForAuth() {
-        const authElements = document.querySelectorAll('.auth-only');
-        const unauthElements = document.querySelectorAll('.unauth-only');
-        const greeting = document.getElementById('nav-greeting');
-
-        if (auth.isLoggedIn()) {
-            authElements.forEach(el => el.classList.remove('hidden'));
-            unauthElements.forEach(el => el.classList.add('hidden'));
-            
-            try {
-                const user = await auth.getProfile();
-                if (greeting && user) {
-                    greeting.textContent = `Hello, ${user.username}`;
-                }
-            } catch (error) {
-                console.error("Failed to fetch profile", error);
-            }
-        } else {
-            authElements.forEach(el => el.classList.add('hidden'));
-            unauthElements.forEach(el => el.classList.remove('hidden'));
-        }
-    },
-
     openModal(id) {
-        document.getElementById(id).classList.add('active');
+        const modal = document.getElementById(id);
+        if (modal) modal.classList.add('active');
     },
 
     closeModal(id) {
-        document.getElementById(id).classList.remove('active');
+        const modal = document.getElementById(id);
+        if (modal) modal.classList.remove('active');
     },
 
     toggleAdvanced() {
-        document.getElementById('advanced-options').classList.toggle('show');
+        const adv = document.getElementById('advanced-options');
+        if (adv) adv.classList.toggle('show');
     },
 
     bindEvents() {
-        // Login form
-        const loginForm = document.getElementById('login-form');
-        if (loginForm) {
-            loginForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const btn = e.target.querySelector('button[type="submit"]');
-                const originalText = btn.textContent;
-                btn.innerHTML = '<div class="spinner"></div>';
-                btn.disabled = true;
-
-                try {
-                    await auth.login(
-                        document.getElementById('login-username').value,
-                        document.getElementById('login-password').value
-                    );
-                    auth.showToast('Login successful!');
-                    this.closeModal('login-modal');
-                    this.updateNavForAuth();
-                    e.target.reset();
-                    
-                    // If on home page, maybe redirect to dashboard
-                    if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
-                        window.location.href = '/dashboard.html';
-                    } else {
-                        window.location.reload();
-                    }
-                } catch (error) {
-                    auth.showToast(error.message, 'error');
-                } finally {
-                    btn.textContent = originalText;
-                    btn.disabled = false;
-                }
-            });
-        }
-
-        // Signup form
-        const signupForm = document.getElementById('signup-form');
-        if (signupForm) {
-            signupForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const btn = e.target.querySelector('button[type="submit"]');
-                const originalText = btn.textContent;
-                btn.innerHTML = '<div class="spinner"></div>';
-                btn.disabled = true;
-
-                try {
-                    const username = document.getElementById('signup-username').value;
-                    const password = document.getElementById('signup-password').value;
-                    await auth.signup(
-                        username,
-                        document.getElementById('signup-email').value,
-                        password
-                    );
-                    
-                    // Auto login after signup
-                    await auth.login(username, password);
-                    
-                    auth.showToast('Account created successfully!');
-                    this.closeModal('signup-modal');
-                    this.updateNavForAuth();
-                    e.target.reset();
-                    
-                    if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
-                        window.location.href = '/dashboard.html';
-                    }
-                } catch (error) {
-                    auth.showToast(error.message, 'error');
-                } finally {
-                    btn.textContent = originalText;
-                    btn.disabled = false;
-                }
-            });
-        }
 
         // Shorten form
         const shortenForm = document.getElementById('shorten-form');

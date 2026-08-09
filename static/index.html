@@ -15,13 +15,6 @@
         </div>
         <div class="nav-links">
             <a href="#how-it-works">How It Works</a>
-            <a href="/dashboard.html" class="auth-only hidden">Dashboard</a>
-            <button class="btn btn-ghost unauth-only" onclick="app.openModal('login-modal')">Login</button>
-            <button class="btn btn-primary unauth-only" onclick="app.openModal('signup-modal')">Sign Up</button>
-            <div class="auth-only hidden" style="display: flex; align-items: center; gap: 1rem;">
-                <span id="nav-greeting" style="color: var(--text-secondary);"></span>
-                <button class="btn btn-ghost" onclick="auth.logout()">Logout</button>
-            </div>
         </div>
     </nav>
 
@@ -104,53 +97,7 @@
         <p>&copy; 2026 LinkSnip. Premium URL Shortener.</p>
     </footer>
 
-    <!-- Login Modal -->
-    <div class="modal-overlay" id="login-modal">
-        <div class="modal-content">
-            <button class="modal-close" onclick="app.closeModal('login-modal')">&times;</button>
-            <h2>Welcome Back</h2>
-            <form id="login-form">
-                <div class="form-group">
-                    <label class="form-label" for="login-username">Username</label>
-                    <input type="text" id="login-username" class="form-control" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="login-password">Password</label>
-                    <input type="password" id="login-password" class="form-control" required>
-                </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
-                <p style="text-align: center; margin-top: 1rem;">
-                    Don't have an account? <a href="#" onclick="app.closeModal('login-modal'); app.openModal('signup-modal');">Sign up</a>
-                </p>
-            </form>
-        </div>
-    </div>
 
-    <!-- Signup Modal -->
-    <div class="modal-overlay" id="signup-modal">
-        <div class="modal-content">
-            <button class="modal-close" onclick="app.closeModal('signup-modal')">&times;</button>
-            <h2>Create Account</h2>
-            <form id="signup-form">
-                <div class="form-group">
-                    <label class="form-label" for="signup-username">Username</label>
-                    <input type="text" id="signup-username" class="form-control" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="signup-email">Email</label>
-                    <input type="email" id="signup-email" class="form-control" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="signup-password">Password</label>
-                    <input type="password" id="signup-password" class="form-control" required>
-                </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%;">Sign Up</button>
-                <p style="text-align: center; margin-top: 1rem;">
-                    Already have an account? <a href="#" onclick="app.closeModal('signup-modal'); app.openModal('login-modal');">Login</a>
-                </p>
-            </form>
-        </div>
-    </div>
 
     <!-- QR Modal -->
     <div class="modal-overlay" id="qr-modal">
