@@ -7,15 +7,20 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.orm import sessionmaker
 
-# Vercel serverless has a read-only filesystem — only /tmp is writable
-if os.environ.get("VERCEL"):
-    SQLALCHEMY_DATABASE_URL = "sqlite:////tmp/url_shortener.db"
-else:
-    SQLALCHEMY_DATABASE_URL = "sqlite:///./url_shortener.db"
+# Use DATABASE_URL env var for production (Supabase PostgreSQL on Vercel)
+# Falls back to local SQLite for development
+DATABASE_URL = os.environ.get("DATABASE_URL")
 
-engine = create_engine(
-    SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
-)
+if DATABASE_URL:
+    # PostgreSQL via Supabase
+    engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+else:
+    # Local SQLite for development
+    engine = create_engine(
+        "sqlite:///./url_shortener.db",
+        connect_args={"check_same_thread": False}
+    )
+
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
