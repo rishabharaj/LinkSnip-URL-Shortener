@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkSnip | Premium URL Shortener</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="icon" href="/static/assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <img src="/static/assets/favicon.svg" alt="Logo" width="24" height="24">
+            LinkSnip
+        </div>
+        <div class="nav-links">
+            <a href="#how-it-works">How It Works</a>
+            <a href="/dashboard.html" class="auth-only hidden">Dashboard</a>
+            <button class="btn btn-ghost unauth-only" onclick="app.openModal('login-modal')">Login</button>
+            <button class="btn btn-primary unauth-only" onclick="app.openModal('signup-modal')">Sign Up</button>
+            <div class="auth-only hidden" style="display: flex; align-items: center; gap: 1rem;">
+                <span id="nav-greeting" style="color: var(--text-secondary);"></span>
+                <button class="btn btn-ghost" onclick="auth.logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero fade-in">
+            <h1><span class="gradient-text">Shorten.</span> Share. Track.</h1>
+            <p>The premium URL shortener that gives you full control over your links. Create custom aliases, track clicks in real-time, and generate QR codes instantly.</p>
+            
+            <div class="glass-card url-form-container">
+                <form id="shorten-form">
+                    <div class="url-input-group">
+                        <input type="url" id="long-url" class="form-control" placeholder="Paste your long URL here..." required>
+                        <button type="submit" class="btn btn-primary" id="shorten-btn">
+                            <span>Shorten</span>
+                        </button>
+                    </div>
+                    
+                    <div class="advanced-options-toggle">
+                        <button type="button" class="btn btn-ghost" onclick="app.toggleAdvanced()">
+                            ⚙️ Advanced Options
+                        </button>
+                    </div>
+                    
+                    <div class="advanced-options" id="advanced-options">
+                        <div class="form-group">
+                            <label class="form-label" for="custom-alias">Custom Alias (Optional)</label>
+                            <input type="text" id="custom-alias" class="form-control" placeholder="e.g. my-campaign">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="expiration-date">Expiration Date (Optional)</label>
+                            <input type="datetime-local" id="expiration-date" class="form-control">
+                        </div>
+                    </div>
+                </form>
+
+                <div class="result-section" id="result-section">
+                    <h3>Your shortened link is ready!</h3>
+                    <div class="result-box">
+                        <a href="#" id="shortened-url" target="_blank"></a>
+                        <button class="btn btn-secondary" onclick="app.copyResult()">
+                            📋 Copy
+                        </button>
+                    </div>
+                    <div style="display: flex; justify-content: center; gap: 1rem;">
+                        <button class="btn btn-ghost" onclick="app.showQR()">
+                            📱 Show QR Code
+                        </button>
+                        <button class="btn btn-ghost" onclick="app.resetForm()">
+                            ✨ Create Another
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <section id="how-it-works" class="how-it-works fade-in">
+            <h2>How It Works</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Paste URL</h3>
+                    <p>Enter your long, complicated URL into our shortener tool.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Customize</h3>
+                    <p>Add a custom alias or expiration date if you want.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Share & Track</h3>
+                    <p>Share your new short link and watch the clicks roll in.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 LinkSnip. Premium URL Shortener.</p>
+    </footer>
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="login-modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="app.closeModal('login-modal')">&times;</button>
+            <h2>Welcome Back</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label class="form-label" for="login-username">Username</label>
+                    <input type="text" id="login-username" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="login-password">Password</label>
+                    <input type="password" id="login-password" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+                <p style="text-align: center; margin-top: 1rem;">
+                    Don't have an account? <a href="#" onclick="app.closeModal('login-modal'); app.openModal('signup-modal');">Sign up</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div class="modal-overlay" id="signup-modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="app.closeModal('signup-modal')">&times;</button>
+            <h2>Create Account</h2>
+            <form id="signup-form">
+                <div class="form-group">
+                    <label class="form-label" for="signup-username">Username</label>
+                    <input type="text" id="signup-username" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="signup-email">Email</label>
+                    <input type="email" id="signup-email" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="signup-password">Password</label>
+                    <input type="password" id="signup-password" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Sign Up</button>
+                <p style="text-align: center; margin-top: 1rem;">
+                    Already have an account? <a href="#" onclick="app.closeModal('signup-modal'); app.openModal('login-modal');">Login</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- QR Modal -->
+    <div class="modal-overlay" id="qr-modal">
+        <div class="modal-content" style="text-align: center;">
+            <button class="modal-close" onclick="app.closeModal('qr-modal')">&times;</button>
+            <h2>QR Code</h2>
+            <div id="qr-container" style="margin: 2rem 0; background: white; padding: 1rem; border-radius: 8px; display: inline-block;"></div>
+            <br>
+            <button class="btn btn-primary" onclick="app.downloadQR()">Download</button>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
