@@ -1,6 +1,24 @@
 const app = {
     init() {
+        this.setMinMaxExpiration();
         this.bindEvents();
+    },
+
+    setMinMaxExpiration() {
+        const dateInput = document.getElementById('expiration-date');
+        if (!dateInput) return;
+
+        const now = new Date();
+        const maxDate = new Date();
+        maxDate.setDate(now.getDate() + 90);
+
+        const formatForInput = (d) => {
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        };
+
+        dateInput.min = formatForInput(now);
+        dateInput.max = formatForInput(maxDate);
     },
 
     openModal(id) {

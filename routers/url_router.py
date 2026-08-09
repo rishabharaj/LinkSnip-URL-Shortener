@@ -69,9 +69,25 @@ def shorten_url(
     else:
         short_code = generate_unique_code(db)
         
+    now = datetime.now(timezone.utc)
+    max_expiry = now + timedelta(days=90) # 3 months max
+
     expires_at = url_data.expires_at
-    if not expires_at:
-        expires_at = datetime.now(timezone.utc) + timedelta(days=15)
+    if expires_at:
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if expires_at < now:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Expiration date cannot be in the past."
+            )
+        if expires_at > max_expiry:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Maximum link expiration cannot exceed 3 months (90 days)."
+            )
+    else:
+        expires_at = now + timedelta(days=15)
 
     new_url = models.URL(
         short_code=short_code,
@@ -169,6 +185,21 @@ def update_url(
             url.custom_alias = url_data.custom_alias
             
     if url_data.expires_at is not None:
+        now = datetime.now(timezone.utc)
+        max_expiry = now + timedelta(days=90)
+        exp = url_data.expires_at
+        if exp.tzinfo is None:
+            exp = exp.replace(tzinfo=timezone.utc)
+        if exp < now:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Expiration date cannot be in the past."
+            )
+        if exp > max_expiry:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Maximum link expiration cannot exceed 3 months (90 days)."
+            )
         url.expires_at = url_data.expires_at
         
     if url_data.is_active is not None:
