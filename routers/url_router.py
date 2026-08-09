@@ -11,7 +11,7 @@ from database import get_db
 from utils.shortcode import generate_unique_code
 from utils.qr import generate_qr
 from sqlalchemy import func
-import re
+from datetime import datetime, timedelta, timezone
 
 router = APIRouter(prefix="/api/urls", tags=["URLs"])
 
@@ -69,12 +69,16 @@ def shorten_url(
     else:
         short_code = generate_unique_code(db)
         
+    expires_at = url_data.expires_at
+    if not expires_at:
+        expires_at = datetime.now(timezone.utc) + timedelta(days=15)
+
     new_url = models.URL(
         short_code=short_code,
         original_url=str(url_data.original_url),
         custom_alias=url_data.custom_alias,
         user_id=current_user.id if current_user else None,
-        expires_at=url_data.expires_at
+        expires_at=expires_at
     )
     
     db.add(new_url)
