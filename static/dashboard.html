@@ -6,19 +6,21 @@
     <title>Dashboard | LinkSnip</title>
     <link rel="stylesheet" href="/static/css/style.css">
     <link rel="icon" href="/static/assets/favicon.svg" type="image/svg+xml">
+    <script src="/static/js/theme.js"></script>
 </head>
 <body>
     <nav class="navbar">
         <div class="navbar-brand">
             <a href="/" style="color: inherit; display: flex; align-items: center; gap: 0.5rem;">
-                <img src="/assets/favicon.svg" alt="Logo" width="24" height="24">
+                <img src="/static/assets/favicon.svg" alt="Logo" width="24" height="24">
                 LinkSnip
             </a>
         </div>
         <div class="nav-links">
-            <a href="/dashboard.html" class="active">Dashboard</a>
-            <span id="nav-greeting" style="color: var(--text-secondary);"></span>
-            <button class="btn btn-ghost" onclick="auth.logout()">Logout</button>
+            <button class="theme-toggle-btn" id="theme-toggle" onclick="theme.toggle()" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
+                <span class="theme-icon sun-icon">☀️</span>
+                <span class="theme-icon moon-icon">🌙</span>
+            </button>
         </div>
     </nav>
 

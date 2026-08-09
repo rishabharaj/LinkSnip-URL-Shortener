@@ -6,6 +6,7 @@
     <title>LinkSnip | Premium URL Shortener</title>
     <link rel="stylesheet" href="/static/css/style.css">
     <link rel="icon" href="/static/assets/favicon.svg" type="image/svg+xml">
+    <script src="/static/js/theme.js"></script>
 </head>
 <body>
     <nav class="navbar">
@@ -15,6 +16,10 @@
         </div>
         <div class="nav-links">
             <a href="#how-it-works">How It Works</a>
+            <button class="theme-toggle-btn" id="theme-toggle" onclick="theme.toggle()" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
+                <span class="theme-icon sun-icon">☀️</span>
+                <span class="theme-icon moon-icon">🌙</span>
+            </button>
         </div>
     </nav>
 
