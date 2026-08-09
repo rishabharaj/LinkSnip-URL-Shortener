@@ -15,8 +15,11 @@ import models
 from database import engine, get_db
 from routers import auth_router, url_router, analytics_router
 
-# Create DB tables
-models.Base.metadata.create_all(bind=engine)
+# Create DB tables (safely handle connection failures at startup)
+try:
+    models.Base.metadata.create_all(bind=engine)
+except Exception as e:
+    print(f"Warning: Database initialization error on startup: {e}")
 
 app = FastAPI(
     title="URL Shortener",
@@ -32,10 +35,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Ensure static directory exists
-os.makedirs("static", exist_ok=True)
-if os.path.exists("static"):
-    app.mount("/static", StaticFiles(directory="static"), name="static")
+# Ensure static directory exists and mount using absolute path
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+STATIC_DIR = os.path.join(BASE_DIR, "static")
+
+if os.path.exists(STATIC_DIR):
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 app.include_router(auth_router.router)
 app.include_router(url_router.router)
@@ -44,15 +49,16 @@ app.include_router(analytics_router.router)
 @app.get("/")
 def get_index():
     """Serve the landing page."""
-    index_path = os.path.join("static", "index.html")
+    index_path = os.path.join(STATIC_DIR, "index.html")
     if os.path.exists(index_path):
         return FileResponse(index_path)
     return {"message": "URL Shortener API is running. (static/index.html not found)"}
 
 @app.get("/dashboard")
+@app.get("/dashboard.html")
 def get_dashboard():
     """Serve the dashboard page."""
-    dashboard_path = os.path.join("static", "dashboard.html")
+    dashboard_path = os.path.join(STATIC_DIR, "dashboard.html")
     if os.path.exists(dashboard_path):
         return FileResponse(dashboard_path)
     return {"message": "Dashboard. (static/dashboard.html not found)"}
@@ -69,7 +75,10 @@ def redirect_to_original(
     Skips known static file paths.
     """
     # Skip common static files and known paths
-    if short_code in ["favicon.ico", "robots.txt", "static", "api", "dashboard"]:
+    if (
+        short_code in ["favicon.ico", "robots.txt", "static", "api", "dashboard", "dashboard.html"]
+        or short_code.endswith((".css", ".js", ".png", ".jpg", ".jpeg", ".svg", ".ico"))
+    ):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
         
     url = db.query(models.URL).filter(
