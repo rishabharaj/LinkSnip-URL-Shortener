@@ -49,8 +49,8 @@ const app = {
                 btn.disabled = true;
 
                 try {
-                    const longUrl = document.getElementById('long-url').value;
-                    const customAlias = document.getElementById('custom-alias').value;
+                    const longUrl = document.getElementById('long-url').value.trim();
+                    const customAlias = document.getElementById('custom-alias').value.trim();
                     const expiresAt = document.getElementById('expiration-date').value;
 
                     const payload = { original_url: longUrl };
@@ -63,7 +63,8 @@ const app = {
                         body: JSON.stringify(payload)
                     });
 
-                    this.showResult(`${window.location.origin}/${response.short_code}`);
+                    const code = response.custom_alias || response.short_code;
+                    this.showResult(`${window.location.origin}/${code}`);
                     auth.showToast('URL shortened successfully!');
                 } catch (error) {
                     auth.showToast(error.message, 'error');

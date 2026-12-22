@@ -42,9 +42,15 @@ const dashboard = {
         }
     },
 
+    escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str == null ? '' : String(str);
+        return div.innerHTML;
+    },
+
     updateStats() {
         const totalLinks = this.links.length;
-        const totalClicks = this.links.reduce((sum, link) => sum + (link.clicks || 0), 0);
+        const totalClicks = this.links.reduce((sum, link) => sum + (link.total_clicks || 0), 0);
         const activeLinks = this.links.filter(link => link.is_active).length;
 
         document.getElementById('stat-total-links').textContent = totalLinks;
@@ -61,8 +67,8 @@ const dashboard = {
         if (searchQuery) {
             const lowerQuery = searchQuery.toLowerCase();
             filteredLinks = this.links.filter(link => 
-                link.short_code.toLowerCase().includes(lowerQuery) || 
-                link.target_url.toLowerCase().includes(lowerQuery)
+                (link.custom_alias || link.short_code).toLowerCase().includes(lowerQuery) || 
+                (link.original_url || '').toLowerCase().includes(lowerQuery)
             );
         }
 
@@ -78,24 +84,28 @@ const dashboard = {
         tbody.innerHTML = '';
         
         filteredLinks.forEach(link => {
-            const shortUrl = `${window.location.origin}/${link.short_code}`;
+            const code = link.custom_alias || link.short_code;
+            const shortUrl = `${window.location.origin}/${code}`;
+            const safeOriginalUrl = this.escapeHtml(link.original_url);
+            const safeShortUrl = this.escapeHtml(shortUrl);
+            const safeCode = this.escapeHtml(code);
             const date = new Date(link.created_at).toLocaleDateString();
             const statusClass = link.is_active ? 'badge-active' : 'badge-expired';
             const statusText = link.is_active ? 'Active' : 'Inactive';
             
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><a href="${shortUrl}" target="_blank" style="font-weight: 600;">/${link.short_code}</a></td>
-                <td><span class="truncate" title="${link.target_url}">${link.target_url}</span></td>
-                <td>${link.clicks || 0}</td>
+                <td><a href="${safeShortUrl}" target="_blank" style="font-weight: 600;">/${safeCode}</a></td>
+                <td><span class="truncate" title="${safeOriginalUrl}">${safeOriginalUrl}</span></td>
+                <td>${link.total_clicks || 0}</td>
                 <td>${date}</td>
                 <td><span class="badge ${statusClass}">${statusText}</span></td>
                 <td class="action-btns">
-                    <button class="btn btn-ghost btn-icon" onclick="dashboard.copyUrl('${shortUrl}')" title="Copy">📋</button>
-                    <button class="btn btn-ghost btn-icon" onclick="dashboard.showQR('${shortUrl}')" title="QR Code">📱</button>
-                    <button class="btn btn-ghost btn-icon" onclick="dashboard.showAnalytics('${link.id}', '${shortUrl}')" title="Analytics">📊</button>
-                    <button class="btn btn-ghost btn-icon" onclick="dashboard.openEdit('${link.id}')" title="Edit">✏️</button>
-                    <button class="btn btn-ghost btn-icon" style="color: var(--error);" onclick="dashboard.deleteLink('${link.id}')" title="Delete">🗑️</button>
+                    <button class="btn btn-ghost btn-icon" onclick="dashboard.copyUrl('${safeShortUrl}')" title="Copy">📋</button>
+                    <button class="btn btn-ghost btn-icon" onclick="dashboard.showQR('${safeShortUrl}')" title="QR Code">📱</button>
+                    <button class="btn btn-ghost btn-icon" onclick="dashboard.showAnalytics('${safeCode}', '${safeShortUrl}')" title="Analytics">📊</button>
+                    <button class="btn btn-ghost btn-icon" onclick="dashboard.openEdit('${safeCode}')" title="Edit">✏️</button>
+                    <button class="btn btn-ghost btn-icon" style="color: var(--error);" onclick="dashboard.deleteLink('${safeCode}')" title="Delete">🗑️</button>
                 </td>
             `;
             tbody.appendChild(tr);
@@ -137,15 +147,18 @@ const dashboard = {
             .catch(() => auth.showToast('Failed to download', 'error'));
     },
 
-    openEdit(id) {
-        const link = this.links.find(l => l.id === id || l.id === parseInt(id));
+    openEdit(shortCode) {
+        const link = this.links.find(l => (l.custom_alias || l.short_code) === shortCode || l.short_code === shortCode);
         if (!link) return;
 
-        document.getElementById('edit-id').value = link.id;
-        document.getElementById('edit-alias').value = link.short_code;
+        document.getElementById('edit-id').value = link.custom_alias || link.short_code;
+        document.getElementById('edit-alias').value = link.custom_alias || link.short_code;
         
         if (link.expires_at) {
-            const date = new Date(link.expires_at);
+            const rawExp = link.expires_at.endsWith('Z') || /[+-]\d{2}:\d{2}$/.test(link.expires_at)
+                ? link.expires_at
+                : `${link.expires_at}Z`;
+            const date = new Date(rawExp);
             // Format for datetime-local input: YYYY-MM-DDThh:mm
             date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
             document.getElementById('edit-expiration').value = date.toISOString().slice(0, 16);
@@ -159,18 +172,23 @@ const dashboard = {
     },
 
     async saveEdit() {
-        const id = document.getElementById('edit-id').value;
-        const shortCode = document.getElementById('edit-alias').value;
+        const shortCode = document.getElementById('edit-id').value;
+        const customAlias = document.getElementById('edit-alias').value.trim();
         const expiresAt = document.getElementById('edit-expiration').value;
         const isActive = document.getElementById('edit-active').checked;
 
         const payload = {
             is_active: isActive
         };
-        // Add more fields if backend supports it in PATCH.
+        if (customAlias && customAlias !== shortCode) {
+            payload.custom_alias = customAlias;
+        }
+        if (expiresAt) {
+            payload.expires_at = new Date(expiresAt).toISOString();
+        }
 
         try {
-            await auth.apiRequest(`/api/urls/${id}`, {
+            await auth.apiRequest(`/api/urls/${encodeURIComponent(shortCode)}`, {
                 method: 'PATCH',
                 body: JSON.stringify(payload)
             });
@@ -182,11 +200,11 @@ const dashboard = {
         }
     },
 
-    async deleteLink(id) {
+    async deleteLink(shortCode) {
         if (!confirm('Are you sure you want to delete this link?')) return;
 
         try {
-            await auth.apiRequest(`/api/urls/${id}`, {
+            await auth.apiRequest(`/api/urls/${encodeURIComponent(shortCode)}`, {
                 method: 'DELETE'
             });
             auth.showToast('Link deleted');
@@ -196,32 +214,31 @@ const dashboard = {
         }
     },
 
-    async showAnalytics(id, url) {
+    async showAnalytics(shortCode, url) {
         document.getElementById('analytics-url').textContent = url;
         const chartContainer = document.getElementById('clicks-chart');
         chartContainer.innerHTML = '<div class="spinner" style="margin: auto;"></div>';
         app.openModal('analytics-modal');
 
         try {
-            // Mocking analytics data since we might not have a detailed endpoint
-            // In a real scenario, fetch from /api/urls/{id}/analytics
-            // const data = await auth.apiRequest(`/api/urls/${id}/analytics`);
-            
-            // Mock data for last 7 days
-            const mockData = Array.from({length: 7}, (_, i) => {
+            const data = await auth.apiRequest(`/api/urls/${encodeURIComponent(shortCode)}/stats`);
+            const clicksByDate = (data && data.clicks_by_date) || {};
+
+            const chartData = Array.from({length: 7}, (_, i) => {
                 const d = new Date();
-                d.setDate(d.getDate() - (6 - i));
+                d.setUTCDate(d.getUTCDate() - (6 - i));
+                const isoKey = d.toISOString().slice(0, 10);
                 return {
                     date: d.toLocaleDateString(undefined, {weekday: 'short'}),
-                    clicks: Math.floor(Math.random() * 50)
+                    clicks: clicksByDate[isoKey] || 0
                 };
             });
 
-            const maxClicks = Math.max(...mockData.map(d => d.clicks), 1); // prevent div by zero
+            const maxClicks = Math.max(...chartData.map(d => d.clicks), 1);
             
             chartContainer.innerHTML = '';
             
-            mockData.forEach(item => {
+            chartData.forEach(item => {
                 const heightPercent = (item.clicks / maxClicks) * 100;
                 
                 const group = document.createElement('div');
@@ -235,7 +252,6 @@ const dashboard = {
                 
                 chartContainer.appendChild(group);
                 
-                // Trigger reflow for animation
                 setTimeout(() => {
                     const bar = group.querySelector('.chart-bar');
                     if (bar) bar.style.height = `${heightPercent}%`;
