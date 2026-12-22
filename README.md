@@ -21,7 +21,9 @@ LinkSnip is a self-hosted URL shortener I built to learn FastAPI and backend dev
 
 ## Screenshots
 
-> The UI is a dark-themed glassmorphism design. Run it locally to see it in action!
+![LinkSnip Preview](static/assets/preview.png)
+
+> Try it live at [linksnip.runs-on.dev](https://linksnip.runs-on.dev/)
 
 ---
 
