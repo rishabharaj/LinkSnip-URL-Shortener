@@ -21,7 +21,9 @@ LinkSnip is a self-hosted URL shortener I built to learn FastAPI and backend dev
 
 ## Screenshots
 
-**Light Mode (Default — Warm Editorial Paper)**
+Automatically follows your system theme by default, with a light/dark toggle in the navbar.
+
+**Light Mode (Warm Editorial Paper)**
 
 ![LinkSnip Light Mode Preview](static/assets/preview.png)
 
