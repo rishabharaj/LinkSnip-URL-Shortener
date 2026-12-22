@@ -1,23 +1,23 @@
-// Theme Switcher Utility (Dark / Light Mode)
+// Theme Switcher Utility (Warm Editorial Paper: Light default / Dark espresso)
 const theme = {
+    STORAGE_KEY: 'linksnip-theme',
+
     init() {
-        const savedTheme = localStorage.getItem('app-theme') || 'dark';
-        this.setTheme(savedTheme);
+        const savedTheme = localStorage.getItem(this.STORAGE_KEY);
+        this.setTheme(savedTheme === 'dark' ? 'dark' : 'light', false);
     },
 
-    setTheme(t) {
-        if (t === 'light') {
-            document.documentElement.setAttribute('data-theme', 'light');
-        } else {
-            document.documentElement.removeAttribute('data-theme');
+    setTheme(t, persist = true) {
+        const next = t === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        if (persist) {
+            localStorage.setItem(this.STORAGE_KEY, next);
         }
-        localStorage.setItem('app-theme', t);
     },
 
     toggle() {
-        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-        const nextTheme = isLight ? 'dark' : 'light';
-        this.setTheme(nextTheme);
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        this.setTheme(isDark ? 'light' : 'dark', true);
     }
 };
 

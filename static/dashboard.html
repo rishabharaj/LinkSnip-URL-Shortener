@@ -11,37 +11,62 @@
 <body>
     <nav class="navbar">
         <div class="navbar-brand">
-            <a href="/" style="color: inherit; display: flex; align-items: center; gap: 0.5rem;">
-                <img src="/static/assets/favicon.svg" alt="Logo" width="24" height="24">
+            <a href="/">
+                <img src="/static/assets/favicon.svg" alt="LinkSnip logo" width="24" height="24">
                 LinkSnip
             </a>
         </div>
         <div class="nav-links">
-            <button class="theme-toggle-btn" id="theme-toggle" onclick="theme.toggle()" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
-                <span class="theme-icon sun-icon">☀️</span>
-                <span class="theme-icon moon-icon">🌙</span>
+            <a href="/">Shortener</a>
+            <button class="theme-toggle-btn" id="theme-toggle" onclick="theme.toggle()" title="Toggle Light/Dark Mode" aria-label="Toggle Theme">
+                <svg class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                </svg>
+                <svg class="theme-icon moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
             </button>
         </div>
     </nav>
 
     <main class="dashboard-container fade-in">
+        <div class="dashboard-header">
+            <h1>Dashboard</h1>
+            <p>Manage your shortened links, expirations, and click activity.</p>
+        </div>
+
         <div class="stats-grid">
             <div class="glass-card stat-card">
-                <div class="stat-icon" style="color: var(--accent);">🔗</div>
+                <div class="stat-icon stat-icon--accent" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                    </svg>
+                </div>
                 <div class="stat-info">
                     <h3>Total Links</h3>
                     <div class="stat-value" id="stat-total-links">-</div>
                 </div>
             </div>
             <div class="glass-card stat-card">
-                <div class="stat-icon" style="color: var(--success);">📈</div>
+                <div class="stat-icon stat-icon--success" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                        <polyline points="17 6 23 6 23 12"></polyline>
+                    </svg>
+                </div>
                 <div class="stat-info">
                     <h3>Total Clicks</h3>
                     <div class="stat-value" id="stat-total-clicks">-</div>
                 </div>
             </div>
             <div class="glass-card stat-card">
-                <div class="stat-icon" style="color: var(--warning);">⚡</div>
+                <div class="stat-icon stat-icon--warning" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                </div>
                 <div class="stat-info">
                     <h3>Active Links</h3>
                     <div class="stat-value" id="stat-active-links">-</div>
@@ -50,10 +75,10 @@
         </div>
 
         <div class="glass-card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div class="table-toolbar">
                 <h2>Your Links</h2>
-                <div style="display: flex; gap: 1rem;">
-                    <input type="text" id="search-input" class="form-control" placeholder="Search links..." style="max-width: 250px;">
+                <div class="table-toolbar-actions">
+                    <input type="text" id="search-input" class="form-control" placeholder="Search links...">
                     <button class="btn btn-primary" onclick="window.location.href='/'">+ New Link</button>
                 </div>
             </div>
@@ -72,24 +97,27 @@
                     </thead>
                     <tbody id="links-tbody">
                         <tr>
-                            <td colspan="6" style="text-align: center; padding: 2rem;">Loading...</td>
+                            <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">Loading...</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
             <div id="empty-state" class="hidden" style="text-align: center; padding: 3rem 1rem;">
-                <div style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
-                <h3>No links found</h3>
+                <h3 style="font-size: 1.4rem; margin-bottom: 0.45rem;">No links found</h3>
                 <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">You haven't created any shortened links yet.</p>
                 <button class="btn btn-primary" onclick="window.location.href='/'">Create Your First Link</button>
             </div>
         </div>
     </main>
 
+    <footer>
+        <p>&copy; 2026 LinkSnip. Crafted URL Shortener.</p>
+    </footer>
+
     <!-- Edit Modal -->
     <div class="modal-overlay" id="edit-modal">
         <div class="modal-content">
-            <button class="modal-close" onclick="app.closeModal('edit-modal')">&times;</button>
+            <button class="modal-close" onclick="app.closeModal('edit-modal')" aria-label="Close">&times;</button>
             <h2>Edit Link</h2>
             <form id="edit-form">
                 <input type="hidden" id="edit-id">
@@ -103,7 +131,7 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                        <input type="checkbox" id="edit-active"> Active
+                        <input type="checkbox" id="edit-active" style="accent-color: var(--accent);"> Active
                     </label>
                 </div>
                 <button type="submit" class="btn btn-primary" style="width: 100%;">Save Changes</button>
@@ -114,23 +142,23 @@
     <!-- Analytics Modal -->
     <div class="modal-overlay" id="analytics-modal">
         <div class="modal-content" style="max-width: 600px;">
-            <button class="modal-close" onclick="app.closeModal('analytics-modal')">&times;</button>
+            <button class="modal-close" onclick="app.closeModal('analytics-modal')" aria-label="Close">&times;</button>
             <h2>Link Analytics</h2>
-            <p id="analytics-url" style="color: var(--accent); margin-bottom: 1rem;"></p>
-            
+            <p id="analytics-url" style="color: var(--accent); margin-bottom: 1rem; word-break: break-all;"></p>
+
             <div class="chart-container" id="clicks-chart">
                 <!-- Bars injected via JS -->
             </div>
-            <p style="text-align: center; color: var(--text-secondary); font-size: 0.85rem;">Clicks over last 7 days</p>
+            <p style="text-align: center; color: var(--text-muted); font-size: 0.85rem;">Clicks over last 7 days</p>
         </div>
     </div>
 
     <!-- QR Modal -->
     <div class="modal-overlay" id="qr-modal">
         <div class="modal-content" style="text-align: center;">
-            <button class="modal-close" onclick="app.closeModal('qr-modal')">&times;</button>
+            <button class="modal-close" onclick="app.closeModal('qr-modal')" aria-label="Close">&times;</button>
             <h2>QR Code</h2>
-            <div id="qr-container" style="margin: 2rem 0; background: white; padding: 1rem; border-radius: 8px; display: inline-block;"></div>
+            <div id="qr-container" class="qr-frame"></div>
             <br>
             <button class="btn btn-primary" onclick="dashboard.downloadQR()">Download</button>
         </div>

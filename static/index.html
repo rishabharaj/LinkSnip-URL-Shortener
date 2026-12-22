@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LinkSnip | Premium URL Shortener</title>
+    <title>LinkSnip | Calm, Fast URL Shortener</title>
     <link rel="stylesheet" href="/static/css/style.css">
     <link rel="icon" href="/static/assets/favicon.svg" type="image/svg+xml">
     <script src="/static/js/theme.js"></script>
@@ -11,23 +11,30 @@
 <body>
     <nav class="navbar">
         <div class="navbar-brand">
-            <img src="/static/assets/favicon.svg" alt="Logo" width="24" height="24">
-            LinkSnip
+            <a href="/">
+                <img src="/static/assets/favicon.svg" alt="LinkSnip logo" width="24" height="24">
+                LinkSnip
+            </a>
         </div>
         <div class="nav-links">
             <a href="#how-it-works">How It Works</a>
-            <button class="theme-toggle-btn" id="theme-toggle" onclick="theme.toggle()" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
-                <span class="theme-icon sun-icon">☀️</span>
-                <span class="theme-icon moon-icon">🌙</span>
+            <button class="theme-toggle-btn" id="theme-toggle" onclick="theme.toggle()" title="Toggle Light/Dark Mode" aria-label="Toggle Theme">
+                <svg class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                </svg>
+                <svg class="theme-icon moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
             </button>
         </div>
     </nav>
 
     <main>
         <section class="hero fade-in">
-            <h1><span class="gradient-text">Shorten.</span> Share. Track.</h1>
-            <p>The fast URL shortener with custom aliases, instant QR codes, and a <strong>15-day default link expiration</strong>.</p>
-            
+            <h1><span class="accent-text">Shorten.</span> Share. Track.</h1>
+            <p class="hero-subtitle">A calm, fast URL shortener with custom aliases, instant QR codes, and a <strong>15-day default link expiration</strong>.</p>
+
             <div class="glass-card url-form-container">
                 <form id="shorten-form">
                     <div class="url-input-group">
@@ -36,80 +43,92 @@
                             <span>Shorten</span>
                         </button>
                     </div>
-                    
+
                     <div class="advanced-options-toggle">
-                        <button type="button" class="btn btn-ghost" onclick="app.toggleAdvanced()">
-                            ⚙️ Advanced Options
+                        <button type="button" class="btn btn-ghost" id="advanced-toggle-btn" onclick="app.toggleAdvanced()" aria-expanded="false" aria-controls="advanced-options">
+                            <svg class="toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                            </svg>
+                            <span>Advanced Options</span>
+                            <svg class="toggle-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
                         </button>
                     </div>
-                    
+
                     <div class="advanced-options" id="advanced-options">
                         <div class="form-group">
                             <label class="form-label" for="custom-alias">Custom Alias (Optional)</label>
-                            <input type="text" id="custom-alias" class="form-control" placeholder="e.g. my-campaign">
+                            <input type="text" id="custom-alias" class="form-control" placeholder="e.g. my-campaign" aria-describedby="custom-alias-hint">
+                            <small class="form-hint" id="custom-alias-hint">3–30 letters, numbers, or hyphens.</small>
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="expiration-date">Expiration Date (Optional - Defaults to 15 Days, Max 3 Months)</label>
-                            <input type="datetime-local" id="expiration-date" class="form-control">
+                            <label class="form-label" for="expiration-date">Expiration Date (Optional)</label>
+                            <input type="datetime-local" id="expiration-date" class="form-control" aria-describedby="expiration-date-hint">
+                            <small class="form-hint" id="expiration-date-hint">Defaults to 15 days · Max 3 months.</small>
                         </div>
                     </div>
                 </form>
 
                 <div class="result-section" id="result-section">
-                    <h3>Your shortened link is ready!</h3>
+                    <h3>Your shortened link is ready</h3>
                     <div class="result-box">
-                        <a href="#" id="shortened-url" target="_blank"></a>
+                        <a href="#" id="shortened-url" target="_blank" rel="noopener"></a>
                         <button class="btn btn-secondary" onclick="app.copyResult()">
                             📋 Copy
                         </button>
                     </div>
-                    <div style="display: flex; justify-content: center; gap: 1rem;">
+                    <div class="result-actions">
                         <button class="btn btn-ghost" onclick="app.showQR()">
-                            📱 Show QR Code
+                            Show QR Code
                         </button>
                         <button class="btn btn-ghost" onclick="app.resetForm()">
-                            ✨ Create Another
+                            Create Another
                         </button>
                     </div>
                 </div>
             </div>
         </section>
 
-
         <section id="how-it-works" class="how-it-works fade-in">
-            <h2>How It Works</h2>
+            <h2 class="how-it-works-heading">How It Works</h2>
             <div class="steps">
                 <div class="step">
-                    <div class="step-number">1</div>
-                    <h3>Paste URL</h3>
-                    <p>Enter your long, complicated URL into our shortener tool.</p>
+                    <div class="step-header">
+                        <span class="step-number">01</span>
+                        <h3>Paste URL</h3>
+                    </div>
+                    <p>Enter any long link into the shortener above.</p>
                 </div>
                 <div class="step">
-                    <div class="step-number">2</div>
-                    <h3>Customize</h3>
-                    <p>Add a custom alias or change the default 15-day expiration date.</p>
+                    <div class="step-header">
+                        <span class="step-number">02</span>
+                        <h3>Customize</h3>
+                    </div>
+                    <p>Set a custom alias or adjust the 15-day expiry.</p>
                 </div>
                 <div class="step">
-                    <div class="step-number">3</div>
-                    <h3>Share & Track</h3>
-                    <p>Share your new short link and watch the clicks roll in.</p>
+                    <div class="step-header">
+                        <span class="step-number">03</span>
+                        <h3>Share &amp; Track</h3>
+                    </div>
+                    <p>Copy your link, grab a QR code, and follow clicks.</p>
                 </div>
             </div>
         </section>
     </main>
 
     <footer>
-        <p>&copy; 2026 LinkSnip. Premium URL Shortener.</p>
+        <p>&copy; 2026 LinkSnip. Crafted URL Shortener.</p>
     </footer>
-
-
 
     <!-- QR Modal -->
     <div class="modal-overlay" id="qr-modal">
         <div class="modal-content" style="text-align: center;">
-            <button class="modal-close" onclick="app.closeModal('qr-modal')">&times;</button>
+            <button class="modal-close" onclick="app.closeModal('qr-modal')" aria-label="Close">&times;</button>
             <h2>QR Code</h2>
-            <div id="qr-container" style="margin: 2rem 0; background: white; padding: 1rem; border-radius: 8px; display: inline-block;"></div>
+            <div id="qr-container" class="qr-frame"></div>
             <br>
             <button class="btn btn-primary" onclick="app.downloadQR()">Download</button>
         </div>

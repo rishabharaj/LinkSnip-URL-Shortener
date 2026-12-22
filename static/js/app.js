@@ -33,7 +33,13 @@ const app = {
 
     toggleAdvanced() {
         const adv = document.getElementById('advanced-options');
-        if (adv) adv.classList.toggle('show');
+        const toggleBtn = document.getElementById('advanced-toggle-btn');
+        if (!adv) return;
+        const isOpen = adv.classList.toggle('show');
+        if (toggleBtn) {
+            toggleBtn.classList.toggle('is-open', isOpen);
+            toggleBtn.setAttribute('aria-expanded', String(isOpen));
+        }
     },
 
     bindEvents() {
@@ -92,6 +98,11 @@ const app = {
         document.getElementById('shorten-form').style.display = 'block';
         document.getElementById('result-section').classList.remove('show');
         document.getElementById('advanced-options').classList.remove('show');
+        const toggleBtn = document.getElementById('advanced-toggle-btn');
+        if (toggleBtn) {
+            toggleBtn.classList.remove('is-open');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+        }
     },
 
     async copyResult() {

@@ -13,7 +13,7 @@ Shorten links. Track clicks. Generate QR codes. That's it.
 
 ## What's this?
 
-LinkSnip is a self-hosted URL shortener I built to learn FastAPI and backend development. It's got everything you'd expect from a URL shortener — custom aliases, expiration dates, click analytics, QR codes — plus a clean dark-themed dashboard to manage it all.
+LinkSnip is a self-hosted URL shortener I built to learn FastAPI and backend development. It's got everything you'd expect from a URL shortener — custom aliases, expiration dates, click analytics, QR codes — plus a warm editorial interface with light and dark modes to manage it all.
 
 **Not a toy project.** It has proper JWT auth, password hashing, input validation, and a production-ready project structure.
 
@@ -21,7 +21,13 @@ LinkSnip is a self-hosted URL shortener I built to learn FastAPI and backend dev
 
 ## Screenshots
 
-![LinkSnip Preview](static/assets/preview.png)
+**Light Mode (Default — Warm Editorial Paper)**
+
+![LinkSnip Light Mode Preview](static/assets/preview.png)
+
+**Dark Mode (Warm Espresso — Advanced Options Expanded)**
+
+![LinkSnip Dark Mode Preview](static/assets/preview-dark.png)
 
 > Try it live at [linksnip.runs-on.dev](https://linksnip.runs-on.dev/)
 
@@ -76,8 +82,10 @@ No React. No Tailwind. No 400MB `node_modules`. Just clean, simple code.
 └── static/
     ├── index.html           # landing page
     ├── dashboard.html       # user dashboard
+    ├── assets/              # logo & preview screenshots
     ├── css/style.css        # all styles
     └── js/
+        ├── theme.js         # light/dark theme toggle
         ├── auth.js          # token management
         ├── app.js           # landing page logic
         └── dashboard.js     # dashboard logic
